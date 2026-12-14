@@ -69,7 +69,6 @@ node bin/sculta-mcp.mjs --root <dir>          # 手动起引擎，按 JSON-RPC �
 2. `npm test` 全绿；如果工具面变化，先跑 `node scripts/make-snapshot.mjs` 并检查 diff。
 3. 安装到 profile 后，在**新会话**里调一次 `mcp__sculta__eval`（带 `out: ["preview.png"]`），
    确认对话里出现预览图。安装步骤见 README。
-4. 把结论记进 `docs/validation/<日期>-<主题>.md`，只写实际验证到的内容。
 
 ## 约定
 
