@@ -1,0 +1,75 @@
+{
+  "name": "dsh-sculta",
+  "version": "0.1.0",
+  "description": "Sculta 3D modeling in DeepSeek Harness: build watertight parts from Sculta-Pipe scripts and see studio previews inline.",
+  "type": "module",
+  "license": "GPL-3.0-or-later",
+  "author": "李鑫龙",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/btsd321/dsh-sculta.git"
+  },
+  "homepage": "https://github.com/btsd321/dsh-sculta#readme",
+  "bugs": "https://github.com/btsd321/dsh-sculta/issues",
+  "keywords": [
+    "dsh",
+    "deepseek-harness",
+    "dsh-plugin",
+    "sculta",
+    "3d",
+    "cad",
+    "mcp"
+  ],
+  "engines": {
+    "dsh": "^0.3.0-rc.1",
+    "node": "^22.19.0 || >=24"
+  },
+  "main": "./src/index.mjs",
+  "exports": {
+    ".": "./src/index.mjs",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg",
+    "./package.json": "./package.json"
+  },
+  "bin": {
+    "dsh-sculta-mcp": "./bin/sculta-mcp.mjs"
+  },
+  "files": [
+    "src",
+    "bin",
+    "cordis.patch.yml",
+    "locale/*.json",
+    "icon.svg",
+    "docs",
+    "README.md",
+    "README.zh.md",
+    "CHANGELOG.md",
+    "AGENTS.md",
+    "LICENSE"
+  ],
+  "dependencies": {
+    "sculta-3d": "0.4.6"
+  },
+  "peerDependencies": {
+    "@deepseek-ai/dsh-mcp-client": "^0.3.0-rc.1"
+  },
+  "peerDependenciesMeta": {
+    "@deepseek-ai/dsh-mcp-client": {
+      "optional": true
+    }
+  },
+  "scripts": {
+    "test": "node --test \"test/unit/**/*.test.mjs\" \"test/contract/**/*.test.mjs\" \"test/integration/**/*.test.mjs\"",
+    "typecheck": "tsc -p jsconfig.json --noEmit",
+    "check": "node scripts/check-syntax.mjs && npm run typecheck && node scripts/pack-check.mjs"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "typescript": "^5.9.0"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    }
+  }
+}

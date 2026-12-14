@@ -1,0 +1,8 @@
+# dsh-sculta 的组合补丁：向 profile 插入一行本插件。
+#
+# name 写包名本身，由 Loader 从 profile 的 node_modules 解析；config 留空表示全部走
+# src/config.mjs 的默认值（isolation=agent、root=workspace）。
+- insert:
+    - id: dsh-sculta
+      name: dsh-sculta
+      config: {}
