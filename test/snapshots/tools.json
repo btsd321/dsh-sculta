@@ -1,0 +1,55 @@
+{
+  "engine": {
+    "name": "sculta-mcp",
+    "version": "0.4.6"
+  },
+  "maxSchemaBytes": 3428,
+  "tools": [
+    {
+      "name": "eval",
+      "required": [
+        "0"
+      ],
+      "properties": [
+        "code",
+        "out",
+        "part",
+        "scene",
+        "size",
+        "strict",
+        "view"
+      ]
+    },
+    {
+      "name": "export",
+      "required": [],
+      "properties": [
+        "part",
+        "path",
+        "paths",
+        "scene",
+        "size",
+        "view"
+      ]
+    },
+    {
+      "name": "inspect",
+      "required": [],
+      "properties": [
+        "lint",
+        "part",
+        "topic"
+      ]
+    },
+    {
+      "name": "tx",
+      "required": [
+        "0"
+      ],
+      "properties": [
+        "action",
+        "tag"
+      ]
+    }
+  ]
+}

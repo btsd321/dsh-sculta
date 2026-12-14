@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Sculta 3D modeling",
+    "description": "Build watertight 3D parts from Sculta-Pipe scripts and see the four-view studio preview in the conversation. Each session gets its own engine process, and model files are written inside that session's workspace.",
+    "detail": "docs/DETAIL.md"
+  }
+}

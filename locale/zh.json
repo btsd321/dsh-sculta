@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Sculta 三维建模",
+    "description": "用 Sculta-Pipe 脚本直接造出可加工的三维零件，四视图预览直接出现在对话里。每个会话各用一个独立引擎进程，模型文件只写进该会话的工作区。",
+    "detail": "docs/DETAIL.zh.md"
+  }
+}
