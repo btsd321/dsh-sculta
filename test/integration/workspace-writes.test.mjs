@@ -1,3 +1,9 @@
+/**
+ * @file 工作区写入集成测试
+ * @description 验证以输出根目录为 cwd 启动时，引擎把相对输出路径写在根目录内。
+ *              越界写入的拦截由 `src/sculta/guard.mjs` 负责，见 `test/unit/guard.test.mjs`。
+ */
+
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readFile, readdir } from 'node:fs/promises'

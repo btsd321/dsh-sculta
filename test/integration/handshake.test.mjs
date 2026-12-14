@@ -1,3 +1,8 @@
+/**
+ * @file 引擎握手与建模集成测试
+ * @description 通过真实 stdio 完成 initialize 握手，验证建模、PNG 内联、GLB 导出与 inspect 读取。
+ */
+
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'

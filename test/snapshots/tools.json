@@ -8,7 +8,7 @@
     {
       "name": "eval",
       "required": [
-        "0"
+        "code"
       ],
       "properties": [
         "code",
@@ -44,7 +44,7 @@
     {
       "name": "tx",
       "required": [
-        "0"
+        "action"
       ],
       "properties": [
         "action",

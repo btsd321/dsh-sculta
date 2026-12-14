@@ -1,3 +1,8 @@
+/**
+ * @file 启动器参数单元测试
+ * @description 覆盖参数解析、根目录归一化，以及传给引擎的环境变量与转发参数。
+ */
+
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { resolve } from 'node:path'
@@ -23,10 +28,10 @@ test('parseArgs 在同名选项重复时以最后一次为准', () => {
   assert.equal(parsed.root, 'b')
 })
 
-test('parseArgs 缺少选项值时得到空串而不是吞掉下一个选项', () => {
-  const parsed = parseArgs(['--root'])
+test('parseArgs 缺少选项值时得到空串，且不吞掉下一个选项', () => {
+  const parsed = parseArgs(['--root', '--verbose'])
   assert.equal(parsed.root, '')
-  assert.deepEqual(parsed.passthrough, [])
+  assert.deepEqual(parsed.passthrough, ['--verbose'])
 })
 
 test('normalizeRoot 把相对路径解析到给定基准', () => {
@@ -34,7 +39,8 @@ test('normalizeRoot 把相对路径解析到给定基准', () => {
 })
 
 test('normalizeRoot 保留绝对路径且去掉首尾空白', () => {
-  assert.equal(normalizeRoot('  C:/work/models  '), resolve('C:/work/models'))
+  const absolute = resolve('C:/work/models')
+  assert.equal(normalizeRoot(`  ${absolute}  `), absolute)
 })
 
 test('normalizeRoot 拒绝空值并说明用途', () => {
