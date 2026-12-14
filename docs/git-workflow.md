@@ -44,8 +44,7 @@ develop ──merge──→ master ──tag──→ v0.x.y（+ GitHub Release
 ```
 
 1. 确认 `npm run check` 与 `npm test` 通过，并在新会话里实测过本轮新增能力。
-2. 在 develop 上更新 `package.json` 的 `version`，并在本地 `CHANGELOG.md`（不进版本库）
-   补一条记录。
+2. 在 develop 上更新 `package.json` 的 `version`，并在本地 `CHANGELOG.md`（不进版本库）补一条记录。
 3. `git checkout master && git merge --no-ff develop`。
 4. `git tag -a v0.x.y -m "v0.x.y: <摘要>"`。
 5. push `master` 与 tag，然后发 GitHub Release（附安装方式与主要变更）。
