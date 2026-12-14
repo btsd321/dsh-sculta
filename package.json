@@ -51,10 +51,14 @@
     "sculta-3d": "0.4.6"
   },
   "peerDependencies": {
-    "@deepseek-ai/dsh-mcp-client": "^0.3.0-rc.1"
+    "@deepseek-ai/dsh-mcp-client": "^0.3.0-rc.1",
+    "@deepseek-ai/schemastery": "^3.18.4"
   },
   "peerDependenciesMeta": {
     "@deepseek-ai/dsh-mcp-client": {
+      "optional": true
+    },
+    "@deepseek-ai/schemastery": {
       "optional": true
     }
   },
