@@ -5,6 +5,10 @@ node_modules/
 *.tgz
 dist/
 
+# 插件把本仓库当作会话工作区时写入的引擎日志与导出物
+.sculta/
+.sculta-probe/
+
 # 计划、任务、调研等本地工作文件，不进版本库
 .agents/
 

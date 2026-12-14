@@ -1,3 +1,8 @@
+/**
+ * @file 引擎启动配置单元测试
+ * @description 覆盖 Node/Electron 启动方式、日志参数与 stdio 连接默认值。
+ */
+
 import test from 'node:test'
 import assert from 'node:assert/strict'
 
@@ -30,7 +35,10 @@ test('开启日志时把日志文件传给启动器', () => {
   const config = buildLaunchConfig({ root: 'C:/work', serverName: 'sculta', log: true, isElectron: false })
   const logIndex = config.args.indexOf('--log')
   assert.ok(logIndex > 0)
-  assert.match(String(config.args[logIndex + 1]).replaceAll('\\', '/'), /C:\/work\/.sculta\/mcp\.jsonl/)
+  assert.match(
+    String(config.args[logIndex + 1]).replaceAll('\\', '/'),
+    /^C:\/work\/\.sculta\/mcp\.jsonl$/,
+  )
 })
 
 test('关闭重连并要求启动失败显式抛错', () => {

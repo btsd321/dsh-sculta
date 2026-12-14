@@ -11,25 +11,27 @@ import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 import { initialize, startServer } from '../test/helpers/spawn-server.mjs'
+import { schemaBytes, toolSurface } from '../test/helpers/tool-surface.mjs'
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..')
 const SNAPSHOT = join(ROOT, 'test', 'snapshots', 'tools.json')
+
+/** schema 体积预算相对当前实测值的余量：上游偶尔加一个可选参数，留 10% 免得每次都要改。 */
+const SCHEMA_HEADROOM = 1.1
 
 const client = await startServer()
 try {
   const init = await initialize(client)
   const response = await client.request('tools/list', {})
-  const tools = response.result.tools
+  const tools = response.result?.tools
+  if (!Array.isArray(tools) || tools.length === 0) {
+    // 空工具面写进快照会让契约测试从此形同虚设。
+    throw new Error('引擎没有返回工具列表，拒绝覆盖快照')
+  }
   const snapshot = {
     engine: init.result.serverInfo,
-    maxSchemaBytes: Math.ceil((Buffer.byteLength(JSON.stringify(tools), 'utf8') * 11) / 10),
-    tools: tools
-      .map(/** @param {any} tool */ tool => ({
-        name: tool.name,
-        required: Object.keys(tool.inputSchema.required ?? {}).sort(),
-        properties: Object.keys(tool.inputSchema.properties ?? {}).sort(),
-      }))
-      .sort((/** @type {any} */ a, /** @type {any} */ b) => a.name.localeCompare(b.name)),
+    maxSchemaBytes: Math.ceil(schemaBytes(tools) * SCHEMA_HEADROOM),
+    tools: toolSurface(tools),
   }
   await mkdir(dirname(SNAPSHOT), { recursive: true })
   await writeFile(SNAPSHOT, `${JSON.stringify(snapshot, null, 2)}\n`, 'utf8')

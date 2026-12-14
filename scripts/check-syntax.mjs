@@ -5,6 +5,7 @@
  */
 
 import { readdir } from 'node:fs/promises'
+import { existsSync } from 'node:fs'
 import { execFile } from 'node:child_process'
 import { promisify } from 'node:util'
 import { dirname, join, relative } from 'node:path'
@@ -31,7 +32,16 @@ async function collect(dir) {
   return files
 }
 
-const files = (await Promise.all(DIRECTORIES.map(dir => collect(join(ROOT, dir))))).flat()
+const missingDirectories = DIRECTORIES.filter(dir => !existsSync(join(ROOT, dir)))
+if (missingDirectories.length > 0) {
+  process.stderr.write(`语法检查：目录不存在 ${missingDirectories.join(', ')}\n`)
+  process.exitCode = 1
+}
+const files = (
+  await Promise.all(
+    DIRECTORIES.filter(dir => !missingDirectories.includes(dir)).map(dir => collect(join(ROOT, dir))),
+  )
+).flat()
 let failed = 0
 for (const file of files) {
   try {
@@ -43,4 +53,4 @@ for (const file of files) {
   }
 }
 process.stdout.write(`语法检查：${files.length - failed}/${files.length} 通过\n`)
-process.exit(failed === 0 ? 0 : 1)
+process.exitCode = failed === 0 && missingDirectories.length === 0 ? 0 : 1

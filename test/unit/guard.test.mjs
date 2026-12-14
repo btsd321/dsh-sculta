@@ -1,10 +1,26 @@
+/**
+ * @file 输出路径守卫单元测试
+ * @description 覆盖路径包含判定（含符号链接解析）、写入路径收集，以及守卫的放行与拒绝行为。
+ */
+
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { resolve } from 'node:path'
+import { join, resolve } from 'node:path'
+import { mkdtemp, rm } from 'node:fs/promises'
+import { tmpdir } from 'node:os'
 
-import { collectWritePaths, createRootGuard, isInside } from '../../src/sculta/guard.mjs'
+import {
+  collectWritePaths,
+  createRootGuard,
+  deepestExistingAncestor,
+  isInside,
+  isInsideReal,
+} from '../../src/sculta/guard.mjs'
 
-const ROOT = resolve('C:/work/project')
+/** 守卫会解析真实路径，因此测试根目录必须是真实存在的目录。 */
+const ROOT = await mkdtemp(join(tmpdir(), 'sculta-guard-'))
+process.on('exit', () => void rm(ROOT, { recursive: true, force: true }))
+
 const guard = createRootGuard({ serverName: 'sculta', rootOf: () => ROOT })
 
 test('isInside 接受根目录本身与其子路径', () => {
@@ -15,7 +31,7 @@ test('isInside 接受根目录本身与其子路径', () => {
 test('isInside 拒绝上级目录与兄弟目录', () => {
   assert.equal(isInside(ROOT, resolve(ROOT, '..')), false)
   assert.equal(isInside(ROOT, resolve(ROOT, '../escape.glb')), false)
-  assert.equal(isInside('C:/work/project', 'C:/work/project-evil/a.glb'), false)
+  assert.equal(isInside(ROOT, `${ROOT}-evil/a.glb`), false)
 })
 
 test('collectWritePaths 覆盖 eval 的 out 与 export 的 path/paths', () => {
@@ -40,12 +56,40 @@ test('守卫拒绝工作区外的相对路径与绝对路径', () => {
   })
   assert.match(String(escape), /超出了本会话的输出根目录/)
 
-  const absolute = guard({ name: 'mcp__sculta__export', arguments: { paths: ['C:/Windows/x.glb'] } })
+  const absolute = guard({
+    name: 'mcp__sculta__export',
+    arguments: { paths: [resolve(ROOT, '..', 'outside.glb')] },
+  })
   assert.match(String(absolute), /超出了本会话的输出根目录/)
 })
 
-test('守卫忽略其他服务器的工具与未登记根目录的调用', () => {
+test('守卫忽略其他服务器的工具，但没有根目录时拒绝而不是放行', () => {
   assert.equal(guard({ name: 'mcp__other__eval', arguments: { out: ['../x'] } }), undefined)
   const unknownAgent = createRootGuard({ serverName: 'sculta', rootOf: () => undefined })
-  assert.equal(unknownAgent({ name: 'mcp__sculta__eval', arguments: { out: ['../x'] } }), undefined)
+  assert.match(String(unknownAgent({ name: 'mcp__sculta__eval', arguments: { out: ['x.glb'] } })), /没有登记输出根目录/)
+})
+
+test('deepestExistingAncestor 找到最近的存在目录', () => {
+  const exists = (/** @type {string} */ path) => path === resolve(ROOT, 'out')
+  assert.equal(deepestExistingAncestor(resolve(ROOT, 'out/a/b.glb'), exists), resolve(ROOT, 'out'))
+})
+
+test('isInsideReal 拒绝经符号链接逃出根目录的目标', () => {
+  const linkInRoot = resolve(ROOT, 'link')
+  const io = {
+    exists: (/** @type {string} */ path) => path === linkInRoot || path === ROOT,
+    // root/link 真实指向根目录之外
+    realpath: (/** @type {string} */ path) =>
+      path === linkInRoot ? resolve(ROOT, '..', 'outside') : path,
+  }
+  assert.equal(isInsideReal(ROOT, join(linkInRoot, 'file.glb'), io), false)
+})
+
+test('isInsideReal 放行真实路径仍在根目录内的目标', () => {
+  const outDir = resolve(ROOT, 'out')
+  const io = {
+    exists: (/** @type {string} */ path) => path === outDir,
+    realpath: (/** @type {string} */ path) => path,
+  }
+  assert.equal(isInsideReal(ROOT, join(outDir, 'part.glb'), io), true)
 })

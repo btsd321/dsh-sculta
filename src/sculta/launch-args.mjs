@@ -15,10 +15,10 @@ import { isAbsolute, resolve } from 'node:path'
 const ROOT_FLAG = '--root'
 const LOG_FLAG = '--log'
 
-/** 引擎读取根目录的环境变量。 */
+/** 引擎读取根目录的环境变量（原生版支持；npm/WASM 版 0.4.6 尚未实现，由宿主守卫兜底）。 */
 export const ENGINE_ROOT_ENV = 'SCULTA_MCP_ROOT'
 
-/** 引擎写会话日志的环境变量。 */
+/** 引擎写会话日志的环境变量（npm/WASM 版 0.4.6 已支持，优先于 --log 参数）。 */
 export const ENGINE_LOG_ENV = 'SCULTA_MCP_LOG'
 
 /**
@@ -34,18 +34,37 @@ export function parseArgs(argv) {
     const arg = argv[index]
     if (arg === undefined) continue
     if (arg === ROOT_FLAG) {
-      parsed.root = String(argv[index + 1] ?? '')
-      index += 1
+      const value = nextValue(argv, index)
+      if (value !== undefined) {
+        parsed.root = value
+        index += 1
+      }
       continue
     }
     if (arg === LOG_FLAG) {
-      parsed.log = String(argv[index + 1] ?? '')
-      index += 1
+      const value = nextValue(argv, index)
+      if (value !== undefined) {
+        parsed.log = value
+        index += 1
+      }
       continue
     }
     parsed.passthrough.push(arg)
   }
   return parsed
+}
+
+/**
+ * 读取选项值，不把下一个选项当成值吞掉。
+ *
+ * @param {readonly string[]} argv - 参数表
+ * @param {number} index - 选项所在下标
+ * @returns {string | undefined} 选项值；缺值或下一项仍是选项时返回 undefined
+ */
+function nextValue(argv, index) {
+  const value = argv[index + 1]
+  if (value === undefined || value.startsWith('--')) return undefined
+  return value
 }
 
 /**
