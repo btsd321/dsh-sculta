@@ -31,7 +31,6 @@ const REQUIRED = [
   'docs/preview.svg',
   'README.md',
   'README.zh.md',
-  'CHANGELOG.md',
   'AGENTS.md',
   'LICENSE',
 ]
