@@ -155,3 +155,6 @@ DSH 包，否则单测就必须伪造整个 Harness。
    `log` 默认关闭。
 8. **面向用户的文案写中文与英文两份**：`README.md`/`README.zh.md`，
    `docs/DETAIL.md`/`docs/DETAIL.zh.md`，`locale/en.json`/`locale/zh.json`。
+9. **`docs/` 只放随包发布的内容**：`meta.detail` 指向的详情文档与其配图、长期约定的规范文档。
+   验收记录不写文件；需要长期留存的结论记到 OpenViking 的项目目录。
+   临时脚本与一次性报告放 `D:/tmp/` 或 `.agents/`（已 gitignore），不要写进 `docs/`。

@@ -43,7 +43,7 @@ chore/bump-sculta-3d
 develop ──merge──→ master ──tag──→ v0.x.y（+ GitHub Release）
 ```
 
-1. 确认 `npm run check` 与 `npm test` 通过，`docs/validation/` 里有本轮记录。
+1. 确认 `npm run check` 与 `npm test` 通过，并在新会话里实测过本轮新增能力。
 2. 在 develop 上更新 `package.json` 的 `version` 与 `CHANGELOG.md`。
 3. `git checkout master && git merge --no-ff develop`。
 4. `git tag -a v0.x.y -m "v0.x.y: <摘要>"`。
@@ -111,7 +111,6 @@ merge commit 同样用约定式：`merge: develop → master — <摘要>`。
 
 - [ ] 向维护者报告改动摘要、验证命令与结果
 - [ ] 不自行 merge 到 develop/master，不 push 特性分支
-- [ ] 涉及运行时行为的改动，在 `docs/validation/` 补一条记录
 
 ---
 
