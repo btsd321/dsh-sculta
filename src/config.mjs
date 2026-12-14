@@ -32,7 +32,11 @@ export const Config = z.object({
   serverName: z
     .string()
     .default('sculta')
-    .description('MCP 服务器名，决定工具名 mcp__<serverName>__<tool>。'),
+    .pattern(/^[A-Za-z0-9_-]{1,32}$/)
+    .description(
+      'MCP 服务器名，决定工具名 mcp__<serverName>__<tool>。只允许字母、数字、下划线与连字符，' +
+        '且不超过 32 个字符，与官方桥的命名规则一致。',
+    ),
   nodePath: z
     .string()
     .default('')

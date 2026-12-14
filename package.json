@@ -1,6 +1,6 @@
 {
   "name": "dsh-sculta",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Sculta 3D modeling in DeepSeek Harness: build watertight parts from Sculta-Pipe scripts and see studio previews inline.",
   "type": "module",
   "license": "GPL-3.0-or-later",
@@ -43,7 +43,6 @@
     "docs",
     "README.md",
     "README.zh.md",
-    "CHANGELOG.md",
     "AGENTS.md",
     "LICENSE"
   ],
@@ -68,6 +67,7 @@
     "check": "node scripts/check-syntax.mjs && npm run typecheck && node scripts/pack-check.mjs"
   },
   "devDependencies": {
+    "@deepseek-ai/schemastery": "^3.18.4",
     "@types/node": "^24.0.0",
     "typescript": "^5.9.0"
   },

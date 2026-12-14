@@ -17,6 +17,9 @@ const PACKAGE_ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..')
 /** 启动器脚本路径。 */
 export const LAUNCHER_ENTRY = join(PACKAGE_ROOT, 'bin', 'sculta-mcp.mjs')
 
+/** 引擎会话日志在输出根目录下的相对位置。 */
+export const JOURNAL_RELATIVE = join('.sculta', 'mcp.jsonl')
+
 /**
  * @typedef {object} LaunchConfig
  * @property {'stdio'} transport - 传输方式，固定 stdio
@@ -55,7 +58,7 @@ export function buildLaunchConfig({
   toolCallTimeoutMs = 120_000,
   log = false,
 }) {
-  const logFile = log ? join(root, '.sculta', 'mcp.jsonl') : ''
+  const logFile = log ? join(root, JOURNAL_RELATIVE) : ''
   const command = nodePath === '' ? execPath : nodePath
   const needsElectronNode = nodePath === '' && isElectron
   return {

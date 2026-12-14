@@ -1,7 +1,12 @@
+/**
+ * @file 输出根目录单元测试
+ * @description 覆盖 root 语义解析，以及输出目录创建的成功与失败路径。
+ */
+
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { resolve } from 'node:path'
-import { mkdtemp, rm, writeFile } from 'node:fs/promises'
+import { mkdtemp, rm, stat, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 
@@ -19,7 +24,8 @@ test('root=default 使用部署默认目录', () => {
 })
 
 test('root 为绝对路径时原样使用', () => {
-  assert.equal(resolveRoot({ root: 'C:/models' }), resolve('C:/models'))
+  const absolute = resolve('C:/models')
+  assert.equal(resolveRoot({ root: absolute }), absolute)
 })
 
 test('root=workspace 但没有工作区时报错', () => {
@@ -35,6 +41,7 @@ test('ensureDirectory 创建多级目录并可重复调用', async () => {
   try {
     const target = join(base, 'a', 'b', 'c')
     assert.equal(await ensureDirectory(target), target)
+    assert.equal((await stat(target)).isDirectory(), true)
     assert.equal(await ensureDirectory(target), target)
   } finally {
     await rm(base, { recursive: true, force: true })

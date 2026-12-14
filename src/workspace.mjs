@@ -8,7 +8,7 @@
  *   workingDirectory 说明）。
  */
 
-import { mkdir } from 'node:fs/promises'
+import { mkdir, realpath } from 'node:fs/promises'
 import { isAbsolute, resolve } from 'node:path'
 
 /** 模型文件在会话工作区里的固定子目录名；留空表示直接写工作区根。 */
@@ -59,4 +59,14 @@ export async function ensureDirectory(dir) {
     throw new Error(`sculta: 无法创建输出目录 ${dir}：${reason}`)
   }
   return dir
+}
+
+/**
+ * 取目录的真实路径，供路径守卫比对（符号链接会把词法判定骗过去）。
+ *
+ * @param {string} dir - 绝对目录
+ * @returns {Promise<string>} 解析符号链接后的绝对路径
+ */
+export async function realRoot(dir) {
+  return realpath(dir)
 }

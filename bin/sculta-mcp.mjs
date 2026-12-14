@@ -12,6 +12,7 @@
 import { existsSync } from 'node:fs'
 import { pathToFileURL } from 'node:url'
 import { mkdir } from 'node:fs/promises'
+import { dirname } from 'node:path'
 import { engineArgs, engineEnv, normalizeRoot, parseArgs } from '../src/sculta/launch-args.mjs'
 import { resolveEngineEntry } from '../src/sculta/engine-path.mjs'
 
@@ -22,6 +23,8 @@ try {
   const { root: rawRoot, log, passthrough } = parseArgs(process.argv.slice(2))
   const root = normalizeRoot(rawRoot)
   if (!existsSync(root)) await mkdir(root, { recursive: true })
+  // 会话日志的父目录由这里补齐：引擎只负责写文件，不会建目录。
+  if (log !== '' && !existsSync(dirname(log))) await mkdir(dirname(log), { recursive: true })
 
   const entry = resolveEngineEntry()
   // 1. 归一化环境：引擎与宿主之间的唯一约定点
@@ -32,6 +35,8 @@ try {
   await import(pathToFileURL(entry).href)
 } catch (error) {
   const reason = error instanceof Error ? error.message : String(error)
-  process.stderr.write(`sculta-mcp: ${reason}\n`)
+  // stderr 是管道时写入是异步的，必须等写完再退出，否则错误信息会被截断。
+  const text = /^sculta(-mcp)?:/.test(reason) ? `${reason}\n` : `sculta-mcp: ${reason}\n`
+  await new Promise(resolve => process.stderr.write(text, resolve))
   process.exit(reason.includes('必须提供 --root') ? EXIT_USAGE : EXIT_FAILURE)
 }

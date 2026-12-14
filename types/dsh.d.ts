@@ -8,6 +8,8 @@
 declare module '@deepseek-ai/schemastery' {
   /** schemastery 的链式构造器；字段级签名随上游版本变化，这里按最小可用面声明。 */
   interface Schema {
+    /** 校验并套用默认值，返回解析后的配置对象。 */
+    (input?: Record<string, unknown>): Record<string, any>
     default(value: unknown): Schema
     description(value: string): Schema
     required(): Schema

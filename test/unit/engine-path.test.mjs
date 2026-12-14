@@ -1,3 +1,8 @@
+/**
+ * @file 引擎入口定位单元测试
+ * @description 覆盖正常解析、依赖缺失与包内布局变化三种场景。
+ */
+
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { existsSync } from 'node:fs'

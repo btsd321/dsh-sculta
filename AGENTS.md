@@ -59,6 +59,9 @@ node bin/sculta-mcp.mjs --root <dir>          # 手动起引擎，按 JSON-RPC �
   在插件 `ctx` 里挂 = 整个 Host 共用一个（`isolation: host`）。
 - **启动失败不否决会话**：`agent/created` 里挂载失败只写 `ctx.logger.error`。
   建模是可选能力，不该让用户打不开工作区。
+- **路径守卫失败即拒绝**：`rootOf` 拿不到根目录时守卫返回拒绝原因而不是放行；
+  比较的是 `realpath` 后的根目录，符号链接逃逸也会被拦下。`isolation: host` 用
+  `hostRoot` 兜底，别再退回“查不到就放行”的写法。
 - **零构建**：仓库里没有编译产物，DSH 直接 import `.mjs`。类型检查靠
   `jsconfig.json` + `tsc --checkJs`，不要引入构建步骤或 `prepare` 钩子
   （从 GitHub 安装时 pnpm 会跑 `prepare`，那会把 devDependencies 带进用户机器）。
@@ -69,7 +72,6 @@ node bin/sculta-mcp.mjs --root <dir>          # 手动起引擎，按 JSON-RPC �
 2. `npm test` 全绿；如果工具面变化，先跑 `node scripts/make-snapshot.mjs` 并检查 diff。
 3. 安装到 profile 后，在**新会话**里调一次 `mcp__sculta__eval`（带 `out: ["preview.png"]`），
    确认对话里出现预览图。安装步骤见 README。
-4. 把结论记进 `docs/validation/<日期>-<主题>.md`，只写实际验证到的内容。
 
 ## 约定
 
