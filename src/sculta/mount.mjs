@@ -48,16 +48,29 @@ export async function loadMcpBridge() {
  */
 export async function mountInstance({ scope, config, configPath = ['sculta'], bridge }) {
   const McpClient = bridge ?? (await loadMcpBridge())
+  if (typeof McpClient.McpClientHost !== 'function') {
+    throw new Error(
+      'sculta: 当前 DSH 提供的 MCP 桥没有导出 McpClientHost，插件无法挂载引擎。' +
+        '请确认 DSH 版本不低于 0.3.0-rc.1。',
+    )
+  }
   const owner = scope.isolate(SERVICE_ISOLATE)
   const host = new McpClient.McpClientHost(owner)
-  const resolved = host.validate(config, configPath)
-  const instance = host.mount(resolved)
+  /** @type {{ ready: Promise<unknown>, dispose: () => Promise<unknown> } | undefined} */
+  let instance
   try {
-    await instance.ready
+    const resolved = host.validate(config, configPath)
+    const mounted = host.mount(resolved)
+    instance = mounted
+    await mounted.ready
   } catch (error) {
     // 启动失败时把已创建的作用域收干净，避免留下一个常驻的 failed 服务。
-    await instance.dispose().catch(() => undefined)
+    await instance?.dispose().catch(() => undefined)
     throw error
+  }
+  if (instance === undefined) {
+    // `mount()` 正常返回后才可能走到这里；留一条显式断言，让返回类型对调用方确定。
+    throw new Error('sculta: MCP 桥没有返回实例句柄')
   }
   return instance
 }
